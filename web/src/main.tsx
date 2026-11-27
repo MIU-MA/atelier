@@ -18,19 +18,45 @@ const tabs: {id: Tab; label: string; icon: IconName}[] = [
   {id: 'system', label: '系统', icon: 'settings'},
 ];
 
+type ThemePref = 'auto' | 'dark' | 'light';
+
+function systemTheme(): 'dark' | 'light' {
+  return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+}
+
 function useTheme() {
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    try { return localStorage.getItem('atelier-theme') === 'light' ? 'light' : 'dark'; } catch { return 'dark'; }
+  const [pref, setPref] = useState<ThemePref>(() => {
+    try {
+      const saved = localStorage.getItem('atelier-theme');
+      if (saved === 'dark' || saved === 'light' || saved === 'auto') return saved;
+    } catch {}
+    return 'auto';
   });
+  const [sys, setSys] = useState<'dark' | 'light'>(systemTheme);
+
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try { localStorage.setItem('atelier-theme', theme); } catch {}
-  }, [theme]);
-  return [theme, () => setTheme(t => (t === 'dark' ? 'light' : 'dark'))] as const;
+    const mq = window.matchMedia?.('(prefers-color-scheme: light)');
+    if (!mq) return;
+    const sync = () => setSys(mq.matches ? 'light' : 'dark');
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  const resolved: 'dark' | 'light' = pref === 'auto' ? sys : pref;
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = resolved;
+    const color = resolved === 'light' ? '#efe3c8' : '#131424';
+    document.querySelectorAll('meta[name="theme-color"]').forEach(el => el.setAttribute('content', color));
+    try { localStorage.setItem('atelier-theme', pref); } catch {}
+  }, [pref, resolved]);
+
+  const cycle = () => setPref(p => (p === 'auto' ? (sys === 'dark' ? 'light' : 'dark') : p === 'light' ? 'dark' : 'auto'));
+  return {pref, resolved, cycle};
 }
 
 function App() {
-  const [theme, toggleTheme] = useTheme();
+  const theme = useTheme();
   const [session,setSession] = useState<Session>();
   const [error,setError] = useState('');
   const refresh = useCallback(async () => {
@@ -45,10 +71,10 @@ function App() {
   if (!session) return <main className="login-shell"><section className="panel login-card">
     <div className="brand"><Mark/><span>ATELIER</span></div>{error ? <><Notice error>{error}</Notice><button className="button" onClick={() => void refresh().catch(e => setError(errorText(e)))}>重试</button></> : <p>正在连接像素工坊…</p>}
   </section></main>;
-  return session.authenticated ? <Dashboard session={session} onSession={refresh} theme={theme} onToggleTheme={toggleTheme}/> : <Account session={session} refresh={refresh}/>;
+  return session.authenticated ? <Dashboard session={session} onSession={refresh} theme={theme}/> : <Account session={session} refresh={refresh}/>;
 }
 
-function Dashboard({session,onSession,theme,onToggleTheme}: {session: Session; onSession: () => Promise<void>; theme: 'dark' | 'light'; onToggleTheme: () => void}) {
+function Dashboard({session,onSession,theme}: {session: Session; onSession: () => Promise<void>; theme: {pref: ThemePref; resolved: 'dark' | 'light'; cycle: () => void}}) {
   const [tab,setTab] = useState<Tab>('tasks');
   const [connSub,setConnSub] = useState<'cli' | 'devices'>('cli');
   const [tasks,setTasks] = useState<Task[]>([]);
@@ -102,9 +128,9 @@ function Dashboard({session,onSession,theme,onToggleTheme}: {session: Session; o
           ))}
         </nav>
         <div className="top-actions">
-          <button type="button" className="theme-toggle" onClick={onToggleTheme} aria-label="切换像素主题">
-            <PixelIcon name={theme === 'dark' ? 'sun' : 'moon'} size={13}/>
-            <span>{theme === 'dark' ? '羊皮纸' : '暗夜'}</span>
+          <button type="button" className="theme-toggle" onClick={theme.cycle} aria-label="切换主题模式（跟随系统/暗夜/羊皮纸）">
+            <PixelIcon name={theme.resolved === 'dark' ? 'moon' : 'sun'} size={13}/>
+            <span>{theme.pref === 'auto' ? '随系统' : theme.pref === 'dark' ? '暗夜' : '羊皮纸'}</span>
           </button>
           <button className="text-button" onClick={async () => {try{await api('/auth/logout','POST');await onSession();}catch(e){setError(errorText(e));}}}>退出</button>
         </div>

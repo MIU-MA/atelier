@@ -39,6 +39,45 @@
   --font-px: "Fusion Pixel 12px Proportional zh_hans", "Zpix", "Cascadia Mono", "Consolas", "PingFang SC", "Microsoft YaHei", ui-monospace, monospace;
 }
 
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --bg: #efe3c8;
+    --bg-dot: rgba(110, 82, 48, 0.14);
+    --surface: #fff9ec;
+    --surface-2: #f4e8ce;
+    --surface-3: #f7eedb;
+    --surface-hover: #ead9b7;
+    --topbar-bg: #f8eed9;
+    --border: #4a3525;
+    --border-hi: #7c5b3e;
+    --border-dark: #c5ae86;
+    --ink: #2a1d15;
+    --ink-2: #5d4736;
+    --ink-3: #8c735b;
+    --gold: #e59326;
+    --gold-hi: #ffd17a;
+    --gold-shadow: #8c4d08;
+    --gold-ink: #1e1206;
+    --emerald: #15803d;
+    --emerald-bg: #dcfce7;
+    --emerald-border: #16a34a;
+    --sky: #1d4ed8;
+    --sky-bg: #dbeafe;
+    --sky-border: #2563eb;
+    --amber: #b45309;
+    --amber-bg: #fef3c7;
+    --amber-border: #d97706;
+    --rose: #be123c;
+    --rose-bg: #ffe4e6;
+    --rose-border: #e11d48;
+    --accent: #c26a12;
+    --shadow-box: 0 4px 0 #c5ae86, inset 0 2px 0 #ffffff;
+    --shadow-btn: 0 3px 0 #c5ae86, inset 0 2px 0 #ffffff;
+    --shadow-primary: 0 3px 0 #8c4d08, inset 0 2px 0 #ffd17a;
+  }
+}
+
 [data-theme="light"] {
   color-scheme: light;
   --bg: #efe3c8;
