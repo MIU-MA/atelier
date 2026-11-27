@@ -1,0 +1,24 @@
+{
+	auto_https disable_redirects
+}
+
+atelier.example.com {
+	tls {
+		protocols tls1.3
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+	log {
+		format filter {
+			request>headers delete
+			request>uri query {
+				delete path
+				delete name
+			}
+		}
+	}
+	reverse_proxy 127.0.0.1:8787 {
+		header_up X-Atelier-Client-IP {remote_host}
+	}
+}

@@ -1,0 +1,30 @@
+[Unit]
+Description=Atelier Hub
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=atelier
+Group=atelier
+UMask=0077
+StateDirectory=atelier
+StateDirectoryMode=0700
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=GOMEMLIMIT=96MiB
+Environment=GOMAXPROCS=1
+ExecStart=/usr/local/bin/atelier-hub serve -state /var/lib/atelier -origin https://atelier.example.com
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=25
+KillMode=control-group
+MemoryHigh=1600M
+MemoryMax=1850M
+TasksMax=128
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

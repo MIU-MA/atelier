@@ -1,0 +1,57 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: web/package-lock.json
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.4'
+
+      - name: Build pixel web frontend
+        run: |
+          npm --prefix web ci
+          npm --prefix web run build
+
+      - name: Run Go tests & vet
+        run: |
+          go test ./...
+          go vet ./...
+
+      - name: Cross-compile Hub & Windows Agent
+        run: |
+          mkdir -p dist/vps-bundle
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o dist/atelier-hub-linux-amd64 ./cmd/atelier-hub
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o dist/atelier-hub-linux-arm64 ./cmd/atelier-hub
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -o dist/atelier-agent-windows-amd64.exe ./cmd/atelier-agent
+
+          cp dist/atelier-hub-linux-amd64 dist/vps-bundle/atelier-hub
+          cp deploy/install-vps.sh deploy/Caddyfile deploy/atelier-hub.service README.md dist/vps-bundle/
+          tar -czf dist/atelier-vps-bundle-amd64.tar.gz -C dist vps-bundle
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/atelier-hub-linux-amd64
+            dist/atelier-hub-linux-arm64
+            dist/atelier-agent-windows-amd64.exe
+            dist/atelier-vps-bundle-amd64.tar.gz
