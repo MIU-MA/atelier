@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Atelier 一键部署脚本（Ubuntu / Debian Linux，支持 1C2G VPS）
+# Atelier 一键部署脚本（Ubuntu / Debian Linux，轻量单二进制，低至 1C2G 即可稳定运行）
 # 远程一行安装：
 #   curl -fsSL https://raw.githubusercontent.com/MIU-MA/atelier/main/deploy/install-vps.sh | sudo bash -s -- atelier.example.com
 # 本地压缩包安装：
@@ -49,7 +49,7 @@ if ! command -v caddy >/dev/null 2>&1; then
   apt-get install -y -qq caddy
 fi
 
-echo "==> [2/6] 检查 1C2G Swap 缓冲（不足 1 GB 时自动补齐 2 GB Swap）..."
+echo "==> [2/6] 检查 Swap 缓冲（不足 1 GB 时自动补齐 2 GB Swap 防峰值 OOM）..."
 SWAP_KB="$(awk '/SwapTotal/ {print $2}' /proc/meminfo || echo 0)"
 if [[ "${SWAP_KB}" -lt 1048576 && ! -f /swapfile ]]; then
   fallocate -l 2G /swapfile || dd if=/dev/zero of=/swapfile bs=1M count=2048 status=none

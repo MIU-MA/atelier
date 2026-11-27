@@ -7,7 +7,7 @@
     <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 19" />
     <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
     <img src="https://img.shields.io/badge/SQLite-WAL-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite WAL" />
-    <img src="https://img.shields.io/badge/VPS-1C2G%20Ready-10B981?style=flat-square" alt="1C2G Ready" />
+    <img src="https://img.shields.io/badge/Idle%20RAM-~12%20MiB-10B981?style=flat-square" alt="Idle RAM ~12 MiB" />
     <img src="https://img.shields.io/badge/Protocol-ACP%20%2F%20JSONL-6366F1?style=flat-square" alt="ACP" />
   </p>
 </div>
@@ -16,7 +16,7 @@
 
 ## 简介
 
-**Atelier** 是一套面向个人自用的远程多智能体控制台，专为 **1 核 2G Linux VPS + 本地 Windows 电脑 + 手机浏览器（PWA）** 协同场景设计：
+**Atelier** 是一套轻量级自托管远程多智能体控制台，适用于各类 **Linux 服务器 / VPS（空载内存仅约 12 MiB，1 核 2G 起步即可流畅运行）** 与 **本地 Windows 电脑、手机浏览器（PWA）** 的协同工作流：
 
 * 在 VPS 上统一调度 **Codex CLI、Gemini CLI、DeepSeek Harness (`dsh`)、OpenCode** 等官方 CLI；
 * 支持 **单 CLI 执行**、**C-1 动态总管调度** 与 **C-2 YAML SOP 接力流水线**；
@@ -46,7 +46,7 @@
 | **服务端 (`atelier-hub`)** | Go 1.25+、单二进制 `//go:embed` | 零外部中间件依赖，Linux 非 `root` 空载内存约 **12 MiB** |
 | **存储与加密** | SQLite（`modernc.org/sqlite`，WAL 模式）、AES-256-GCM、HMAC 哈希链 | 凭据静态加密落盘，审计日志支持防篡改校验（`audit-verify`） |
 | **身份认证与边缘安全** | WebAuthn Passkey（`go-webauthn`）、Argon2id + 防重放 TOTP、Caddy TLS 1.3 | 拒绝 IP 直连、强制同源防 CSWSH、HTTP 慢连接与请求体内存限流 |
-| **CLI 协议与隔离** | ACP（JSON-RPC 2.0 over stdio）、Stream-JSON、Bubblewrap 沙箱、Linux PGID | 统一原生驱动 Codex / Gemini / `dsh` / OpenCode，按需冷启 + 1C2G 槽位限流 |
+| **CLI 协议与隔离** | ACP（JSON-RPC 2.0 over stdio）、Stream-JSON、Bubblewrap 沙箱、Linux PGID | 统一原生驱动 Codex / Gemini / `dsh` / OpenCode，按需冷启 + 并发槽位与内存水位保护 |
 | **Windows 客户端 (`atelier-agent`)** | Go、Ed25519 设备挑战认证、Windows DPAPI、Zstandard 分块传输 | 零 RCE 红线、防路径穿越与 Junction 逃逸、2 MiB / 512 KiB 断点续传、离线队列 |
 | **前端控制台 (`web/`)** | React 19、TypeScript、Tailwind CSS v4、Vite 7、PWA | 移动端优先 4 主区架构，自动跟随系统深浅色（支持手动切换暗夜 / 羊皮纸） |
 | **通知中心** | 飞书卡片 Webhook、企业微信 Markdown Webhook、Bark / 通用 Webhook | 支持多选并存与出站防 DNS Rebinding SSRF 校验 |
@@ -58,9 +58,9 @@
 ```text
 手机 / 电脑浏览器 (PWA)  ──HTTPS/WSS 443──▶  Caddy (TLS 1.3)
                                                 │
-                                       Linux 1C2G VPS
+                                       Linux 服务器 / VPS
                                    atelier-hub (Go + SQLite)
-                                  ├─ 1C2G 槽位调度 (默认 1 / 可配 2)
+                                  ├─ 并发槽位调度 (可配并发与内存保护)
                                   ├─ 官方 CLI (Codex / Gemini / dsh / OpenCode)
                                   ├─ 通知中心 (飞书 / 企微 / Bark)
                                   └─ 受控文件桥 (/ws/agent)

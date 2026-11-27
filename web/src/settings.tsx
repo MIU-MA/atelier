@@ -128,13 +128,13 @@ export function SystemPage({metrics, refresh, onAccount}: {metrics?: Metrics; re
     {sub === 'general' && <>
       <section className="panel slot-bar">
         <div>
-          <h2>1C2G 并发槽位上限</h2>
-          <p className="muted">控制 VPS 上同时运行的 CLI 子进程数，默认 1 个最稳防 OOM。</p>
+          <h2>并发槽位上限</h2>
+          <p className="muted">控制服务器上同时运行的 CLI 子进程数，低配主机推荐 1，高配可调至 2。</p>
         </div>
         <div style={{minWidth:'14rem'}}>
           <PixelSelect value={metrics?.limit ?? 1} disabled={pending || !metrics} onChange={e => void slots(Number(e.target.value))}>
-            <option value={1}>1 个槽位（默认，推荐）</option>
-            <option value={2}>2 个槽位（轻量并发）</option>
+            <option value={1}>1 个槽位（默认，低内存优先）</option>
+            <option value={2}>2 个槽位（并行加速）</option>
           </PixelSelect>
         </div>
       </section>
