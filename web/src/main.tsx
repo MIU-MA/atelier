@@ -69,7 +69,7 @@ function App() {
     return () => window.removeEventListener('atelier-session-expired',load);
   },[refresh]);
   if (!session) return <main className="login-shell"><section className="panel login-card">
-    <div className="brand"><Mark/><span>ATELIER</span></div>{error ? <><Notice error>{error}</Notice><button className="button" onClick={() => void refresh().catch(e => setError(errorText(e)))}>重试</button></> : <p>正在连接像素工坊…</p>}
+    <div className="brand"><Mark/><span>ATELIER</span></div>{error ? <><Notice error>{error}</Notice><button className="button" onClick={() => void refresh().catch(e => setError(errorText(e)))}>重试</button></> : <p>正在连接工作台…</p>}
   </section></main>;
   return session.authenticated ? <Dashboard session={session} onSession={refresh} theme={theme}/> : <Account session={session} refresh={refresh}/>;
 }

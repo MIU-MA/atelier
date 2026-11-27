@@ -47,7 +47,7 @@ export function Account({session, refresh}: {session: Session; refresh: () => Pr
         <PixelAvatar id="gemini" size={28}/>
         <PixelAvatar id="dsh" size={28}/>
         <PixelAvatar id="opencode" size={28}/>
-        <span>像素私人工坊</span>
+        <span>私人工坊</span>
       </div>
       <h1>{session.initialized ? '进入工坊控制台' : '初始化工坊'}</h1>
       {!session.initialized ? <Notice>请在 VPS 上运行 <code>atelier-hub init</code>，然后刷新此页。</Notice> : <>

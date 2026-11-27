@@ -1,73 +1,122 @@
-# Atelier · 像素风远程多智能体工坊
-
-> 把 **Codex CLI、Gemini CLI、DeepSeek Harness (`dsh`)、OpenCode** 放进一台海外 1 核 2G VPS 里，手机打开像素风网页随时派活、看接力、点审批，再把成品安全同步回本地 Windows 电脑。
+<div align="center">
+  <img src="web/public/icon-192.png" alt="Atelier Logo" width="84" height="84" />
+  <h1>Atelier</h1>
+  <p><strong>轻量级自托管远程多智能体协作工坊与受控双向文件桥</strong></p>
+  <p>
+    <img src="https://img.shields.io/badge/Go-1.25+-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go 1.25+" />
+    <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 19" />
+    <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/SQLite-WAL-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite WAL" />
+    <img src="https://img.shields.io/badge/VPS-1C2G%20Ready-10B981?style=flat-square" alt="1C2G Ready" />
+    <img src="https://img.shields.io/badge/Protocol-ACP%20%2F%20JSONL-6366F1?style=flat-square" alt="ACP" />
+  </p>
+</div>
 
 ---
 
-## 核心特性
+## 简介
 
-* **超轻 1C2G 架构**：Go 单二进制 `atelier-hub`（空载约 **12 MiB**）内嵌 SQLite WAL 与像素风 PWA，零 Redis / PostgreSQL / Docker 依赖；默认 1 并发槽位（可调至 2），低内存自动排队防 OOM。
-* **四大官方 CLI 统一接入**：走原生登录流程（不搞违约 `sub2api` 转发），支持 Codex 设备码、Gemini 授权码、浏览器回调回放（防 SSRF）与 AES-256-GCM 密钥保险箱。
-* **多智能体分工接力（模式 C）**：同时支持 **C-1 动态总管调度**（自动拆解 `.atelier/plan.json` 接力执行，跑顺一键存模板）与 **C-2 YAML SOP 流水线**（规划 → 实现 → 交叉审查打回 → 人工交付门禁）。
-* **Windows 受控双向文件桥**：本地轻量 `atelier-agent.exe`（零远程命令执行接口、DPAPI 密钥保护、硬白名单防穿越），支持增量推送、手机隔空浏览本地取物、Diff 审阅后写前自动备份回写（`.atelier-backup/` + `.atelier-trash/`）及离线队列自动补拉。
-* **国内手机实时提醒**：内置 **飞书 / 企业微信 / Bark（含通用 Webhook）** 多选推送。
+**Atelier** 是一套面向个人自用的远程多智能体控制台，专为 **1 核 2G Linux VPS + 本地 Windows 电脑 + 手机浏览器（PWA）** 协同场景设计：
+
+* 在 VPS 上统一调度 **Codex CLI、Gemini CLI、DeepSeek Harness (`dsh`)、OpenCode** 等官方 CLI；
+* 支持 **单 CLI 执行**、**C-1 动态总管调度** 与 **C-2 YAML SOP 接力流水线**；
+* 通过轻量本地代理 `atelier-agent.exe` 打通 **VPS ↔ Windows 受控双向文件桥**（白名单隔离、零远程命令执行、写前自动备份、离线队列补拉）；
+* 内置 **飞书 / 企业微信 / Bark** 多选通知，配合 Passkey 无密码登录，手机随时随地派活、审批与验收交付。
 
 ---
 
-## 极简上手（2 分钟装完）
+## 界面预览
 
-### 第 1 步：海外 Linux VPS 一行命令安装（Ubuntu / Debian）
+### 工作台：多智能体接力时间线与工作区文件
+| 接力时间线与任务主工作区 | 工作区文件与 Windows 交付入口 |
+| :---: | :---: |
+| ![工作台接力时间线](docs/screenshots/workspace-timeline.png) | ![工作区文件与交付](docs/screenshots/workspace-files.png) |
 
-先将你的域名 A 记录指向 VPS 公网 IP，并在安全组放行 **TCP 443**，然后直接在 VPS 上执行：
+### 连接中心与工坊编排
+| 四大官方 CLI 统一登录面板 | 工坊角色与 YAML 模板编排 |
+| :---: | :---: |
+| ![官方 CLI 登录面板](docs/screenshots/cli-hub.png) | ![角色与工作流编排](docs/screenshots/role-editor.png) |
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/MIU-MA/atelier/main/deploy/install-vps.sh | sudo bash -s -- atelier.你的域名.com
+---
+
+## 技术栈
+
+| 层级 | 技术选型 | 说明 |
+| :--- | :--- | :--- |
+| **服务端 (`atelier-hub`)** | Go 1.25+、单二进制 `//go:embed` | 零外部中间件依赖，Linux 非 `root` 空载内存约 **12 MiB** |
+| **存储与加密** | SQLite（`modernc.org/sqlite`，WAL 模式）、AES-256-GCM、HMAC 哈希链 | 凭据静态加密落盘，审计日志支持防篡改校验（`audit-verify`） |
+| **身份认证与边缘安全** | WebAuthn Passkey（`go-webauthn`）、Argon2id + 防重放 TOTP、Caddy TLS 1.3 | 拒绝 IP 直连、强制同源防 CSWSH、HTTP 慢连接与请求体内存限流 |
+| **CLI 协议与隔离** | ACP（JSON-RPC 2.0 over stdio）、Stream-JSON、Bubblewrap 沙箱、Linux PGID | 统一原生驱动 Codex / Gemini / `dsh` / OpenCode，按需冷启 + 1C2G 槽位限流 |
+| **Windows 客户端 (`atelier-agent`)** | Go、Ed25519 设备挑战认证、Windows DPAPI、Zstandard 分块传输 | 零 RCE 红线、防路径穿越与 Junction 逃逸、2 MiB / 512 KiB 断点续传、离线队列 |
+| **前端控制台 (`web/`)** | React 19、TypeScript、Tailwind CSS v4、Vite 7、PWA | 移动端优先 4 主区架构，自动跟随系统深浅色（支持手动切换暗夜 / 羊皮纸） |
+| **通知中心** | 飞书卡片 Webhook、企业微信 Markdown Webhook、Bark / 通用 Webhook | 支持多选并存与出站防 DNS Rebinding SSRF 校验 |
+
+---
+
+## 系统架构
+
+```text
+手机 / 电脑浏览器 (PWA)  ──HTTPS/WSS 443──▶  Caddy (TLS 1.3)
+                                                │
+                                       Linux 1C2G VPS
+                                   atelier-hub (Go + SQLite)
+                                  ├─ 1C2G 槽位调度 (默认 1 / 可配 2)
+                                  ├─ 官方 CLI (Codex / Gemini / dsh / OpenCode)
+                                  ├─ 通知中心 (飞书 / 企微 / Bark)
+                                  └─ 受控文件桥 (/ws/agent)
+                                                ▲
+                                    主动出站 WSS + Ed25519
+                                                │
+                                   本地 Windows 电脑
+                                   atelier-agent.exe
+                                   (白名单 / 写前备份 / 软删 / 离线补拉)
 ```
 
-> **离线包部署同样支持**：如果不想在 VPS 上直连 GitHub，也可以上传 `atelier-vps-bundle.tar.gz` 后执行 `tar -xzf atelier-vps-bundle.tar.gz && cd vps-bundle && sudo bash install-vps.sh atelier.你的域名.com`。
-
-脚本会自动装好 **Caddy（自动 TLS 1.3）+ Bubblewrap + 2 GB Swap（按需）+ 非 `root` `atelier` 用户 + systemd 服务**，并在首次运行时打印**一次性随机密码**与 **TOTP 动态口令 URI**。用浏览器打开 `https://atelier.你的域名.com` 登录后，建议立刻绑定手机 **Passkey**。
-
 ---
 
-### 第 2 步：在网页接入官方 CLI 与手机通知
+## 快速部署
 
-1. 在 VPS 上安装你常用的官方 CLI（Codex / Gemini / `dsh` / OpenCode）到 `/usr/local/bin`；
-2. 打开网页 **「连接 → 官方 CLI 工匠」**，点击「探活」并完成官方登录或录入 API Key；
-3. 打开 **「系统 → 槽位与通知」**，勾选飞书 / 企业微信 / Bark 填好 Webhook 并点「测试」。
+### 1. Linux VPS 一行命令安装（Ubuntu / Debian）
 
----
+将域名 A 记录解析至 VPS 公网 IP 并放行 **TCP 443**，在 VPS 上执行：
 
-### 第 3 步：Windows 电脑 30 秒交互式接入（免手写 YAML）
+```bash
+curl -fsSL https://raw.githubusercontent.com/MIU-MA/atelier/main/deploy/install-vps.sh | sudo bash -s -- atelier.example.com
+```
 
-在网页 **「连接 → Windows 电脑」** 点「生成配对码」，然后在本机 PowerShell 运行向导脚本（只需按提示填域名、工作目录与配对码）：
+> 也支持从 [GitHub Releases](https://github.com/MIU-MA/atelier/releases) 下载 `atelier-vps-bundle-amd64.tar.gz` 离线包，解压后运行 `sudo bash install-vps.sh atelier.example.com`。
+
+安装脚本会自动完成：安装 Caddy 与 Bubblewrap → 不足 1 GB 自动补齐 2 GB Swap → 创建无 `sudo` 用户 `atelier` → 写入 `Caddyfile` 与 `systemd` 内存上限配置 → 首次执行 `atelier-hub init` 打印一次性随机密码与 TOTP URI → 启动服务。
+
+### 2. 接入官方 CLI 与手机通知
+
+1. 在 VPS 上安装需要使用的官方 CLI（Codex / Gemini / `dsh` / OpenCode）至 `/usr/local/bin`；
+2. 打开 `https://atelier.example.com`，首次使用密码 + 动态口令登录后绑定 **Passkey**；
+3. 在 **「连接 → 官方 CLI 工匠」** 完成探活与原生登录（设备码 / 授权码 / 浏览器回调回放 / API Key）；
+4. 在 **「系统 → 槽位与通知」** 按需启用飞书 / 企业微信 / Bark 推送。
+
+### 3. Windows 本地代理 30 秒交互式配置
+
+从 [GitHub Releases](https://github.com/MIU-MA/atelier/releases) 下载 `atelier-agent-windows-amd64.exe`（重命名为 `atelier-agent.exe` 放入 `bin/`），在网页 **「连接 → Windows 电脑」** 生成配对码后，运行交互向导：
 
 ```powershell
 .\deploy\setup-windows.ps1
 ```
 
-向导会自动创建本地白名单目录与 `agent.yaml`、完成 Ed25519 + DPAPI 配对、可选注册 Windows 开机静默自启，并立即上线。
+向导自动创建白名单目录与 `%USERPROFILE%\.atelier\agent.yaml`、完成 Ed25519 + DPAPI 配对，并支持一键注册 Windows 开机静默自启。
 
 ---
 
-## 日常怎么用？
+## 日常使用
 
-* **发任务**：在 **「工作台」** 点「+ 新建」，可选「单 CLI」「C-1 动态调度」或「C-2 YAML 模板」。
-* **传本地文件上去**：电脑端跑 `atelier-agent.exe push D:\项目目录 --task <TASK_ID>`，或者出门在外直接用手机进 **「连接 → Windows 电脑 → 浏览白名单」** 隔空拉取。
-* **拿回成品**：任务完成后，在工作台点 **「审阅并回传 Windows」**，选「独立收件箱」或「项目增量回写」（覆盖必备份、删除进软删箱；电脑关机先排队，开机自动落盘）。
-
----
-
-## 常见问题
-
-* **香港 VPS 能用吗？**
-  Hub 本体、国内超低延迟直连、Windows 文件桥、通知推送和 **DeepSeek (`dsh`)** 均可直接使用；但 **OpenAI（Codex CLI）** 与 **Google AI Studio 直连 API** 对香港机房 IP 常有地区封锁（消费端 Gemini 网页虽已在香港开放，机房段仍可能受限），部署后在网页点一次「探活」即可实测确认。主力跑 Codex / Gemini 建议选新加坡、日本或美国 VPS。
-* **安全性怎么保障？**
-  Caddy 拒 IP 直连并强制 TLS 1.3；登录支持 Passkey + Argon2id / 防重放 TOTP + 同源校验防 CSWSH；Windows 代理严禁远程命令执行（No-RCE）且支持手机一键吊销；全链路写入防篡改哈希审计链（`atelier-hub audit-verify -state /var/lib/atelier`）。
+* **创建与编排任务**：在 **「工作台」** 点击「+ 新建」，支持单 CLI、**C-1 动态总管调度**（自动生成 `.atelier/plan.json` 并支持固化为模板）与 **C-2 YAML 工作流**。
+* **双向文件传输**：
+  * **推送至 VPS**：在 Windows 执行 `atelier-agent.exe -config $env:USERPROFILE\.atelier\agent.yaml push D:\项目目录 --task <TASK_ID>`，或直接在手机端 **「连接 → Windows 电脑 → 浏览白名单」** 隔空拉取；
+  * **安全回传本地**：任务完成后点击 **「审阅并回传 Windows」**，支持落盘至**独立收件箱**或**项目增量回写**（覆盖前自动备份到 `.atelier-backup/`，移除文件进 `.atelier-trash/`，电脑关机时自动暂存队列、上线补拉）。
 
 ---
 
-## 从源码自行构建
+## 从源码构建
 
 环境要求：Go 1.25+、Node.js 22+。
 
@@ -78,4 +127,4 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o bin/atelier-hub ./cm
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -o bin/atelier-agent.exe ./cmd/atelier-agent
 ```
 
-完整架构与协议契约见 [`docs/SDD.md`](docs/SDD.md)。
+详细架构、安全边界与接口契约请参阅 [`docs/SDD.md`](docs/SDD.md)。
